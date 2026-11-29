@@ -22,7 +22,7 @@
 | **L0 冗余** | 双盘 RAID1 / btrfs raid1 | **单盘损坏（最高频，占七成以上）** | 0 | 0 | 一块 4 TB ≈ 600 元 |
 | **L1 快照** | 本地文件系统快照 | 误删、炸档、腐竹、插件崩坏 | 1 小时 | **秒级** | 0 |
 | **L2 离线** | 移动硬盘，每周拷，异地存 | 勒索、误删、整机烧毁/被盗 | 7 天 | **1 小时** | 一块 4 TB ≈ 500 元 |
-| **L3 云端** | 阿里云 OSS，**只镜像当前世界** | 家里与学校同时没了 | 1 天 | 小时级 | 119 元/年 |
+| **L3 云端** | 阿里云 OSS，**只镜像当前世界** | 住处与托管点同时没了 | 1 天 | 小时级 | 119 元/年 |
 
 **关键改变：云端不存世界历史。** 历史在 L1（秒级）、灾难靠 L2（1 小时）、云只做最后一道保险——既不花几十 GB 存重复副本，也不让恢复等半天。
 
@@ -103,7 +103,7 @@ sync && umount /media/usb      # 拔盘带走
 ```
 
 - **物理离线是唯一不怕勒索、误删、账号被盗的介质**
-- 每学期带一份到学校或亲戚家（异地）——家里失火也不丢
+- 定期带一份到亲友家（异地）——家里失火也不丢
 
 ### 1.4 L3：云端只镜像当前状态
 
@@ -243,7 +243,7 @@ WantedBy=multi-user.target
 | 世界损坏（region 报错） | `backup/snapshot/` | `btrfs subvolume snapshot snapshot/world-<时间> \ 新目录` |
 | PB 库本身坏了 | 移动硬盘 | `rsync -a /media/usb/endpaper/pb/ /srv/endpaper/backup/pb/` |
 | 整机烧毁 / 硬盘全坏 | 移动硬盘 | 拷回 → 起服，**1 小时量级** |
-| 家里与学校同时没了 | OSS | `rclone copy oss-crypt:endpaper/world /srv/endpaper/mcdr/server/world -P` |
+| 住处与托管点同时没了 | OSS | `rclone copy oss-crypt:endpaper/world /srv/endpaper/mcdr/server/world -P` |
 | 世界目录被 `rm -rf` | OSS 或 PB | 同上，**别在生产目录上直接恢复** |
 
 ### 三条铁律
@@ -261,7 +261,7 @@ WantedBy=multi-user.target
 | 误删建筑 / 装置炸档 | L1 快照 | **< 5 分钟** |
 | 世界损坏（region 报错） | L1 → 不行用 L2 | < 1 小时 |
 | 整机烧毁 / 硬盘全坏 | L2 离线盘 | 拷回 + 起服 **< 1 小时** |
-| 家里与学校同时没了 | L3 云端 | 半天 |
+| 住处与托管点同时没了 | L3 云端 | 半天 |
 
 ```bash
 # L1 回档（btrfs：秒级，不占额外空间）

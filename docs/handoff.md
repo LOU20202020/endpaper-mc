@@ -27,7 +27,7 @@
 
 1. **不打包任何 Mojang 资产**（`client.jar` / `assets` / 语言 / 贴图 / 音效）。一律运行时从官方源下载；库里只放自己写的东西。
 2. **不叫 Minecraft、不用官方 logo、不收费**。对外叫 `endpaper`，素材自己造。
-3. **仓库里不写个人信息**（真实姓名、学校、年龄、考试、家庭情况等），提交信息也不要。历史提交已为此重写为单一起点，不要回退这件事。
+3. **仓库里不写任何个人身份信息**，提交信息同样不要。历史提交已为此重写为单一起点，不要回退这件事。
 4. **编译与游戏不能同时跑**。本机 16 GB 内存，`rustc` 峰值 5.8 GB，会让 Paper 30 秒答不上 keepalive 而踢人（`kicked due to keepalive timeout`）。
 5. **许可证**：基座是 Horizon（**LGPL-3.0**），改动与分发都受其约束；`mods/` 下的 Java 导出器同理。源码头保存在 `horizon-src-archive` 仓库里，别丢。
 
@@ -53,12 +53,12 @@ rustup toolchain install nightly-x86_64-pc-windows-msvc \
 
 | 路径（相对 `~/projects`） | 是什么 | 体积 | 丢了怎么办 |
 |---|---|---|---|
-| `_archive/horizon-src-head/horizon-src-archive-main/` | Horizon 源码快照（`0CYBER/horizon-free` @ `d7eb6fc8`） | 209 MB | clone 仓库 `LOU20202020/horizon-src-archive`（690 MB，含 50 967 个提交）后 checkout |
+| `_archive/horizon-src-head/horizon-src-archive-main/` | Horizon 源码快照（`0CYBER/horizon-free` @ `d7eb6fc8`） | 209 MB | clone 仓库 `LOU20202020/horizon-src-archive`（690 MB，含 **50 891** 个上游提交） |
 | `_archive/horizon-src-archive.git/` | 完整镜像仓库 | 636 MB | 同上仓库重新 clone |
 | `_recon/hzroot/` | prepare 的 root（`research-lock.json` / `mods/` / `exporters/`）与产物资源 | 约 1.2 GB | `scripts/prepare_resources.py` 重新生成 |
 | `%APPDATA%/.minecraft/` | 最小 Minecraft 26.3 安装（json + jar + libraries） | 约 300 MB | `scripts/make_mc_install.py` 重新下载 |
 | `%APPDATA%/horizon-launcher/versions/26.3/` | **官方包**，提供 `exporters/`（Java 导出器） | 1.3 GB | 重装官方启动器；`exporters/` 不在上游源码里，是本仓库链路唯一"外部输入" |
-| `run/server/` | Paper 服（jar + 世界 + 配置），被 `.gitignore` 排除 | 数百 MB | 重新下 `paper.jar`（sha256 见 `docs/roadmap.md`） |
+| `run/server/` | Paper 服（jar + 世界 + 配置），被 `.gitignore` 排除 | 数百 MB | 重新下 `paper.jar`（26.3 build 265，sha256 `2c64cbdd…7004dc`，步骤见 `deploy/README.md`） |
 | `_recon/pomme/` | **回退基座** Pomme（ADR 0013 保留的另一条路），`target` 约 3.9 GB | 大 | `git clone https://github.com/PommeMC/Client` 后按 `docs/research/client-selection.md` 重建 |
 
 > 服务器世界（`run/server/world*`）没有备份：目前只是出生点附近被走过的一小块。
@@ -86,7 +86,12 @@ python scripts/prepare_resources.py \
   --root    ~/projects/_recon/hzroot \
   --java-home C:/Users/<u>/Apps/jdk25 \
   --server-jar ./run/server/cache/mojang_26.3.jar \
-  --official-bundle "%APPDATA%/horizon-launcher/versions/26.3"
+  [--official-bundle "%APPDATA%/horizon-launcher/versions/26.3"]
+
+# --server-jar 的来源：Paper 首次启动时会从 Mojang 拉一份原版服务端 jar 到
+#   run/server/cache/mojang_26.3.jar；若还没有，先按 deploy/README.md 跑一次 Paper，
+#   或从 versions/26.3/26.3.json 的 downloads.server.url 直接下载。
+# --official-bundle 可省略：仓库 vendor/horizon-exporters/ 已备份了 exporters/。
 
 # 4) 进服
 <源码目录>/target/debug/horizon-client.exe \
@@ -143,7 +148,7 @@ cd run/server && ../../Apps/jdk25/bin/java.exe -Xms4G -Xmx4G -XX:+UseCompactObje
 | 顺序 | 任务 | 完成判据 |
 |---|---|---|
 | **1** | **release 构建 + 局域网试玩**：`cargo build --release -p horizon-client`，给同学一个 `启动.bat`（`--server <局域网IP>:25566 --name XX`） | **2 个人进来站 10 分钟不崩** ← 这是"项目值不值得做"的真实判据 |
-| 2 | **裁剪**：74 → 约 45 个 crate，每删一批 `cargo check` | 编译时间下降、`cargo check` 通过、客户端仍能进服 |
+| 2 | **裁剪**：74 → 45（第一阶段）→ < 20（P3 Gate），每删一批 `cargo check` | 编译时间下降、`cargo check` 通过、客户端仍能进服 |
 | 3 | **手机端**：`cargo-ndk` + `aapt2`，单 APK 同时装启动器与客户端 | 手机上能进同一台服 |
 | 4 | **认证 / 皮肤**：`docs/contracts/05` | 离线名之外的登录，皮肤能在客户端里改 |
 

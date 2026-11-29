@@ -3,12 +3,16 @@
 # 说明：这是「小服 + 保真」取向的初始值，不是极限性能配置。
 # 真正开服前按 docs/runbook.md 的容量模型再调。
 
-# 正版验证：P0 阶段先用正版（自己用微软账号进），
-# 等 endpaper-auth 上线后改为 false + 插件校验
-online-mode=true
+# 正版验证：
+#   true  = 走 Mojang 认证（只有正版账号 + 官方/Horizon 客户端能进）
+#   false = 离线模式（我们的 Rust 客户端用 --name 直接进；**没有校验，等同任何人都能冒充**）
+# 测试期用 false（endpaper-auth 还没做），对外开服前必须设回 true 或接自建认证。
+# 实测记录见 deploy/README.md。
+online-mode=false
+enforce-secure-profile=true
 
-# 端口：25565 常被别的服务占（本机 pumpkin 就占着），测试时换成 25566
-server-port=25565
+# 端口：25565 常被别的服务占（本机 pumpkin 就占着），实测用 25566
+server-port=25566
 
 # 玩法
 motd=endpaper test server
