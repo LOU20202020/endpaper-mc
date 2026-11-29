@@ -1,6 +1,6 @@
 # 移动端（Android）
 
-> 决策见 [decisions/0015](decisions.md)。一句话：**Android 做，iOS 不做；壳参考 Pomme 的 GPL-3.0 实现，游戏逻辑用 Horizon。**
+> 决策见 [decisions/0014](decisions.md)。一句话：**Android 做，iOS 不做；壳参考 Pomme 的 GPL-3.0 实现，游戏逻辑用 Horizon。**
 
 ## 1. 目标与非目标
 
@@ -63,7 +63,7 @@ APK (Kotlin 壳: 生命周期 / 存储权限 / 通知)
 | 渲染 | Vulkan（Android 8+ 都有）；`wgpu` 用 `Backends::VULKAN` |
 | 存储 | 用 **SAF**（`ACTION_OPEN_DOCUMENT_TREE`）让用户选目录，别硬编码 `/sdcard` |
 | 资源 | 首启下载 Mojang 官方 assets（**约 500 MB，走官方源，不经我们**，红线不变） |
-| 启动器 | 手机上不装启动器，APK 自带登录与版本检查 |
+| 启动器 | **内置在同一个 APK**：登录 → 皮肤 → 服务器 → 公告 → 更新 → 进游戏（见 §10） |
 | 触控布局 | 按钮**可移动、可缩放**，存到本地配置；默认给一套 6 寸屏能用的 |
 | 包体 | APK 约 60 MB（不含 assets）；用 `strip` + `--split-per-abi` 只出 arm64 |
 | 电量 | 省带宽 = 省电；视距档位在移动网络下自动降一档 |
@@ -100,7 +100,53 @@ APK (Kotlin 壳: 生命周期 / 存储权限 / 通知)
 
 **所以 P5.5 排在 P5（传输）之后**：先让桌面端的带宽优化跑通，手机端直接继承参数。
 
-## 9. 许可
+## 10. 手机版启动器：内置在游戏 APK 里
+
+**为什么不做独立 APK**：Android 上装两次、走两套更新、还要用 IPC 传 token 与路径——全是额外故障点。**一个 APK，前置界面就是启动器。**
+
+### 界面流
+
+```
+启动 APK
+  ↓
+[1] 登录     微软 device code / 本地密码（与桌面启动器同一套 endpaper-auth API）
+  ↓  pending → 群审核通过
+[2] 我的皮肤  3D 预览（旋转、拖拽）、上传 PNG、classic/slim 切换
+  ↓
+[3] 服务器    列表（本服 / 备用服），显示在线人数与延迟
+  ↓
+[4] 公告      发版、停机、活动；群里同步
+  ↓
+[5] 更新      比对 manifest 的 platforms.android-arm64，有新版则下载并触发安装
+  ↓
+[6] 进游戏    token 与配置直接经 JNI 交给 Rust 入口，**不走 IPC、不落盘明文**
+```
+
+### 技术要点
+
+| 项 | 做法 |
+|---|---|
+| UI 框架 | **Kotlin + Jetpack Compose**（不引 Tauri：桌面那套 WebView 在手机上更重） |
+| 皮肤 3D 预览 | Compose + OpenGL（Filament 或自写最小渲染），复用 `endpaper-auth` 的 `/textures/{hash}` |
+| 账号 API | 与桌面启动器**完全同一套**（契约 05），不另开后端 |
+| 更新安装 | 下载 APK → `FileProvider` → `ACTION_VIEW` 触发安装；需要 `REQUEST_INSTALL_PACKAGES` |
+| 令牌保管 | Android Keystore（`EncryptedSharedPreferences`），明文不落盘 |
+| 离线 | 无网时显示缓存皮肤与登录态，只能进单人，不能进服 |
+
+### 工时（并入 P5.5）
+
+| 阶段 | 交付 | 工时 |
+|---|---|---|
+| L0 | 登录（微软 device code + 本地密码）+ 令牌保管 | 16 h |
+| L1 | 皮肤 3D 预览 + 上传 | 10 h |
+| L2 | 服务器列表 + 公告 + 延迟显示 | 8 h |
+| L3 | 更新检查 + 下载安装 | 10 h |
+| L4 | 打磨（引导页、错误文案、审核状态展示） | 6 h |
+| **合计** | | **50 h** |
+
+> 合计的 P5.5 从 140 h 调到 **190 h**（游戏壳 90 + 启动器 50 + 性能与收尾 50）。
+
+## 11. 许可
 
 | 来源 | 许可 | 用法 |
 |---|---|---|
