@@ -59,6 +59,10 @@ rustup toolchain install nightly-x86_64-pc-windows-msvc \
 | `%APPDATA%/.minecraft/` | 最小 Minecraft 26.3 安装（json + jar + libraries） | 约 300 MB | `scripts/make_mc_install.py` 重新下载 |
 | `%APPDATA%/horizon-launcher/versions/26.3/` | **官方包**，提供 `exporters/`（Java 导出器） | 1.3 GB | 重装官方启动器；`exporters/` 不在上游源码里，是本仓库链路唯一"外部输入" |
 | `run/server/` | Paper 服（jar + 世界 + 配置），被 `.gitignore` 排除 | 数百 MB | 重新下 `paper.jar`（sha256 见 `docs/roadmap.md`） |
+| `_recon/pomme/` | **回退基座** Pomme（ADR 0013 保留的另一条路），`target` 约 3.9 GB | 大 | `git clone https://github.com/PommeMC/Client` 后按 `docs/research/client-selection.md` 重建 |
+
+> 服务器世界（`run/server/world*`）没有备份：目前只是出生点附近被走过的一小块。
+> 等到有人真的在里面盖东西，再把它放进 L2/L3 备份（ADR 0010）。
 
 ---
 
