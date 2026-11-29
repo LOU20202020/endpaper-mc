@@ -266,7 +266,7 @@
 
 - 邀请码（可复制、会外流、维护成本高）
 - 纯 IP 段过滤（家宽/内网穿透下不可靠，只能当辅助）
-- 学号校验（可被猜，且属于敏感个人信息）
+- 唯一编号校验（可被猜，且属于敏感个人信息）
 - 开放注册（公网暴露后被扫，无审核能力）
 
 契约见 [contracts/05 §3.4.1](contracts/05-auth-and-skins.md) 与 [contracts/06](contracts/06-qq-bridge.md)。
@@ -427,7 +427,7 @@
 |---|---|---|
 | 1 | **技术代差**：Horizon 76 crate vs Pomme 18；281 个差分 harness vs 110/111 场景；另有 mod 体系（含 WASM 运行时）、`horizon-server`、`horizon-anticheat`、vendored `wgpu-hal`/`naga` | 能力上高一个量级 |
 | 2 | **手机端生态**：上游没有 android/ios，但第三方有 **3 个可用移植**（`Rayan-XOO/horizon` Android 8.0+ v0.4.7、`GoyDevv/Horizon-Android` v1.0.0、`shopifygav222` iOS 16+），证明"手机上跑 Java 版"可行；Pomme 只有 486 行 early port | 直接对上"手机上也能玩"的需求 |
-| 3 | **源码已可完整存档**：`0CYBER/horizon-free` fork + 本地 mirror（**50 967 提交**）+ 617 MB bundle（E 盘）+ 自有 fork，四份副本 | 0001 否决 Horizon 的核心理由"源码拿不到"消失 |
+| 3 | **源码已可完整存档**：`0CYBER/horizon-free` fork + 本地 mirror（本地计数 **50 967** 提交；GitHub 镜像 **50 891**）+ 617 MB bundle（E 盘）+ 自有 fork，四份副本 | 0001 否决 Horizon 的核心理由"源码拿不到"消失 |
 
 **选择**：fork **Horizon**，基线 `0CYBER/horizon-free` @ `d7eb6fc8`（2026-11-24，LGPL-3.0），并**裁剪到约 15 个 crate**（只留 client / game / world / protocol / render / input / assets / mod-host 等），差异化仍放在**传输层与分发**。
 

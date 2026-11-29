@@ -9,6 +9,7 @@
 ## 这是什么
 
 > **接手这个项目请先读 [`docs/handoff.md`](docs/handoff.md)**：当前状态、已验证的事实、复现命令、四个已知的坑、下一步。
+> **动笔改文档前读 [`docs/conventions.md`](docs/conventions.md)**：每个事实只能有一个住处，进度必须带证据，交付前跑 `python scripts/doc_check.py`。
 
 **endpaper** 是一套「玩家侧全自研 + 服务端全保真」的 Minecraft 生态：
 

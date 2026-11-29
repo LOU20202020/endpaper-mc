@@ -120,7 +120,10 @@ cd run/server && ../../Apps/jdk25/bin/java.exe -Xms4G -Xmx4G -XX:+UseCompactObje
 | `Missing …/libraries/org/lwjgl/lwjgl-freetype-3.4.3.jar` | 下载脚本只取了 `downloads.artifact`，漏了 `downloads.classifiers`（平台 natives） | `make_mc_install.py` 已同时下 artifact + classifiers |
 | 同一个 `3.4.3` 的 json，一处要 `lwjgl-freetype:3.4.3`、一处要 `3.4.3-mojang-2.15.0` | **Mojang 重发 json 时连 libraries 坐标都会变**（锁里"只有 assetIndex 不同"的说法已过时） | `prepare_resources.py` 优先用本机 json 并把它的 sha1 追加进白名单；只有 prepare 仍拒绝才退回 pinned json |
 
-**外网相关**：`git push` 直连经常 `Connection was reset`。可用代理后 `git -c http.proxy=socks5h://127.0.0.1:10808 push`，或用 GitHub API 建 blob/tree/commit 再 `PATCH /git/refs/heads/main`（历史提交里有先例）。
+**外网相关**：`git push` 直连经常 `Connection was reset`。三条路，按优先级：
+1. `python scripts/push_api.py --repo LOU20202020/endpaper-mc`（走 api.github.com，通常可用；只从 git 对象取内容，能保证远端 tree 与本地一致）
+2. 开代理后 `git -c http.proxy=socks5h://127.0.0.1:10808 push`
+3. 手动 blob→tree→commit→ref（不要从工作区读文件，会带 CRLF 使远端 tree 与本地不一致——踩过）
 **代理残留会更糟**：Windows 系统代理（`HKCU\…\Internet Settings\ProxyEnable`）指向已关闭的本地代理时，浏览器和 Python 全部断网——用完代理务必确认 `ProxyEnable=0`。
 
 ---
@@ -131,6 +134,7 @@ cd run/server && ../../Apps/jdk25/bin/java.exe -Xms4G -Xmx4G -XX:+UseCompactObje
 |---|---|
 | `README.md` | 项目定位与合规红线 |
 | `docs/handoff.md` | **本文件**，接手先读 |
+| `docs/conventions.md` | **写文档/记进度/写 ADR 的规矩**（单一事实来源表、状态四档、交付前自检） |
 | （验证记录） | 2026-11-30 00:52：**空目录 + 仓库 vendor 导出器**从零跑通，冷启动 346.6 s，产出 43 个资源文件，客户端 `VerifyBot` 进服（`entity id 1497`）。本手册的复现路径据此验证过一遍。 |
 | `docs/decisions.md` | ADR 0001–0016：基座选择、分发、服务器系统、群互通、测试分层、视距、资源方案 |
 | `docs/contracts/01–06` | 能力协商 / 服务端边界 / 缓存索引 / 分发清单 / 认证与皮肤 / QQ 桥 |
@@ -140,6 +144,8 @@ cd run/server && ../../Apps/jdk25/bin/java.exe -Xms4G -Xmx4G -XX:+UseCompactObje
 | `docs/architecture.md`、`docs/runbook.md`、`docs/testing.md`、`docs/cost.md` | 架构 / 运维 / 测试分层 / 成本 |
 | `scripts/make_mc_install.py` | 造最小 Minecraft 安装 |
 | `scripts/prepare_resources.py` | 跑通 prepare 链路并自检产物 |
+| `scripts/doc_check.py` | **文档一致性自检**：隐私词 / 过期事实 / 坏链接 / 日期 |
+| `scripts/push_api.py` | `git push` 被 reset 时用 API 推送，并保证远端 tree 与本地一致 |
 | `scripts/mc_slp_query.py` | 服务器状态查询（协议号是版本判断依据） |
 | `scripts/qqbot_probe.py` | QQ 官方机器人压测探针（默认干跑） |
 | `deploy/` | 服务端配置模板与启动脚本示例 |
