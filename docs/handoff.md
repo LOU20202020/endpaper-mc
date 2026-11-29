@@ -90,7 +90,7 @@ python scripts/prepare_resources.py \
 
 # 4) 进服
 <源码目录>/target/debug/horizon-client.exe \
-  --resources "%APPDATA%/../_recon/hzroot/.local/horizon-client/26.3" \
+  --resources "C:/Users/<u>/projects/_recon/hzroot/.local/horizon-client/26.3" \
   --server 127.0.0.1:25566 --name RustTest --render-distance 6
 ```
 
