@@ -126,6 +126,11 @@ cd run/server && ../../Apps/jdk25/bin/java.exe -Xms4G -Xmx4G -XX:+UseCompactObje
 3. 手动 blob→tree→commit→ref（不要从工作区读文件，会带 CRLF 使远端 tree 与本地不一致——踩过）
 **代理残留会更糟**：Windows 系统代理（`HKCU\…\Internet Settings\ProxyEnable`）指向已关闭的本地代理时，浏览器和 Python 全部断网——用完代理务必确认 `ProxyEnable=0`。
 
+**本机特有的一条坑（不是 git 的错）**：这台机器的 Git/gh 是随应用以 MSIX 别名安装的，
+**Python 脚本无法 spawn `git` / `gh`**（`PermissionError: [WinError 5] 拒绝访问`，`cmd /c` 和 PowerShell 也一样）。
+所以 `scripts/push_api.py` 在 bash 终端里会直接失败，但**在 Hermes 的 `execute_code` 里可以正常跑**（那边 PATH 不同）。
+换到正常安装 Git 的机器上则没有这个问题。真要手动推时，也可以只用 `gh api` 的 blob→tree→commit 流程。
+
 ---
 
 ## 6. 文件地图
