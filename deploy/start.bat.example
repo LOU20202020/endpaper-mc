@@ -1,0 +1,20 @@
+# Paper 服务端启动脚本模板（Windows）
+#
+# 用法：把本文件复制到 run/server/start.bat，按需改 JAVA 与 -Xmx。
+# Java 25 是 Paper 26.3 的最低要求（Java 21 只能跑 1.21.x）。
+
+@echo off
+setlocal
+
+rem ---- Java 25（按实际路径改）----
+set "JAVA=C:\Users\82954\Apps\jdk25\bin\java.exe"
+
+rem ---- 内存：留 2G 给系统；8G 机器给 4G，16G 机器给 8G ----
+set "MEM=4G"
+
+rem ---- Paper 26.3 官方推荐参数（来自 fill.papermc.io/v3 的 java.flags.recommended）----
+set "FLAGS=-XX:+UseCompactObjectHeaders -XX:+AlwaysPreTouch -XX:+DisableExplicitGC -XX:+PerfDisableSharedMem -XX:+UnlockExperimentalVMOptions -XX:+UseG1GC -XX:G1HeapRegionSize=8M -XX:G1MaxNewSizePercent=40 -XX:G1MixedGCCountTarget=4 -XX:G1MixedGCLiveThresholdPercent=90 -XX:G1NewSizePercent=30 -XX:G1RSetUpdatingPauseTimePercent=5 -XX:G1ReservePercent=20 -XX:InitiatingHeapOccupancyPercent=15 -XX:MaxTenuringThreshold=1 -XX:SurvivorRatio=32"
+
+"%JAVA%" -Xms%MEM% -Xmx%MEM% %FLAGS% -jar paper.jar --nogui
+
+endlocal

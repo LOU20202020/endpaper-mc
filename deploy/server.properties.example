@@ -1,0 +1,48 @@
+# Paper 服务端配置模板（P0 阶段：单人验证用）
+#
+# 说明：这是「小服 + 保真」取向的初始值，不是极限性能配置。
+# 真正开服前按 docs/runbook.md 的容量模型再调。
+
+# 正版验证：P0 阶段先用正版（自己用微软账号进），
+# 等 endpaper-auth 上线后改为 false + 插件校验
+online-mode=true
+
+# 端口：25565 常被别的服务占（本机 pumpkin 就占着），测试时换成 25566
+server-port=25565
+
+# 玩法
+motd=endpaper test server
+max-players=20
+difficulty=normal
+gamemode=survival
+hardcore=false
+pvp=true
+allow-flight=false
+spawn-protection=16
+white-list=false
+enforce-whitelist=false
+
+# 世界
+level-name=world
+level-seed=
+level-type=minecraft\:normal
+generate-structures=true
+allow-nether=true
+max-world-size=10000
+
+# 性能（对应 architecture.md 容量模型的「良好」档）
+view-distance=8
+simulation-distance=6
+entity-broadcast-range-percentage=100
+network-compression-threshold=256
+sync-chunk-writes=false
+max-tick-time=-1
+
+# 其他
+enable-command-block=true
+spawn-animals=true
+spawn-monsters=true
+spawn-npcs=true
+player-idle-timeout=0
+enable-status=true
+enable-query=false

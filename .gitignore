@@ -1,0 +1,32 @@
+# Rust
+/target/
+**/*.rs.bk
+Cargo.lock.bak
+
+# Java / Gradle
+.gradle/
+build/
+*.jar
+
+# 运行时产物
+*.log
+*.db
+*.db-journal
+index-*.db
+
+# 本地服务端运行目录（jar / 世界 / 配置都在这里，不入库）
+/run/
+
+# 编辑器
+.vscode/
+.idea/
+*.iml
+
+# 系统
+.DS_Store
+Thumbs.db
+
+# 本地配置
+.env
+.env.*
+!.env.example
