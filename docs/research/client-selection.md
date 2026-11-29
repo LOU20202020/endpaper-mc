@@ -141,3 +141,22 @@
 - [ ] **Gate 0**：Pomme 在本机 Windows + Vulkan 编译通过（这是唯一能证伪上面全部判断的动作）
 - [ ] 侦察页：把第 7 节的六项读成结论，写入 `docs/references/horizon-recon.md`
 - [ ] 每月 1 分钟检查 `horizon-rust/horizon` 是否恢复
+
+## 10. 补充：Horizon 的手机端情况（2026-11-29 查）
+
+上游工作区 76 个 crate 里**没有** android / ios——手机端全部来自第三方移植：
+
+| 仓库 | ★ | 声明许可 | 平台 | 状态 |
+|---|---|---|---|---|
+| `Rayan-XOO/horizon` | 99 | MIT | Android 8.0+ / arm64 + armv7 | v0.4.7，有 Release 与下载量，当天仍在更新 |
+| `GoyDevv/Horizon-Android` | 92 | MIT | Android | v1.0.0，触控**可编辑**，支持原生 `.hmod` 模组，有 Discord |
+| `shopifygav222/horizon-pocket-edition-ios` | 25 | MIT | iOS / iPadOS 16+ | "Native. No Java, no emulation."，触控可移动可缩放，支持手柄/键鼠/光影 |
+| `nobuildersnotools/horizon-web` | 34 | LGPL-3.0 | 浏览器（WASM + WebGPU） | 可作为 iPhone 的绕路方案，性能未验证 |
+
+**三个观察**
+
+1. **手机跑 Java 版已被证明可行**——三个独立移植都在跑 26.3
+2. **许可有瑕疵**：三个移动移植都声明 MIT，但上游是 LGPL-3.0，不能单方面改许可 → 只借设计，不借代码
+3. **上游死了、生态还活着**：fork 群仍在维护发版，说明需求真实
+
+**对 Pomme 的意义**：Pomme 的 Android 端口在**同一个仓库里**（`pomme-android` + 共享 `pomme-client`），随上游维护，可持续性更好；代价是完成度低（`input/touch.rs` 仅 486 行）。Horizon 移植那边已有可用的触控布局，**值得借的有三样**：按钮可移动可缩放、手柄/键鼠外接、应用内下载游戏文件。
