@@ -62,6 +62,21 @@ L3 用的是 Pomme 已有的 **110/111 场景基线**——同一世界、同一
 | GPU 差异 | 4070 能跑，同学老卡可能花屏 | 找 2 个同学当野生测试机 |
 | 真实网络 | 本机 0.1 ms，现实 20–80 ms | 用热点/frp 做一次远程实测 |
 
+## 构建前置（一次性，换机器才需要重做）
+
+`scripts/bootstrap-build.ps1` 把 2026-11-29 踩过的六个坑固化下来：
+
+| 坑 | 真实原因 | 脚本怎么处理 |
+|---|---|---|
+| 默认工具链是 gnu | Pomme 指定 msvc + `rust-lld`；gnu 缺 dlltool | `rustup set default-host ...-msvc` |
+| 上游钉 nightly | SteelMC 用 nightly 特性，stable 编不了 | 装 `nightly-2026-08-21`（官方源，镜像可能没有） |
+| `shaderc-sys` 找不到 cmake | 要从源码编 GLSL→SPIR-V | `pip install cmake ninja`（免管理员） |
+| clone 失败 | GitHub 大文件通道不稳 | 可传 `-Proxy` 只给 git 用 |
+| `steel-utils` 拉不到 Mojang 清单 | **设了 socks 代理，而它的 HTTP 客户端不支持** | 编译前清空 proxy 环境变量 |
+| 16 GB 内存 OOM | 默认并行过猛 | `CARGO_BUILD_JOBS=6` |
+
+**额外事实**：`steel-utils` 在**构建期**会访问 `piston-meta.mojang.com`、下载 26.3 的 bootstrap jar 并抽出 datapack/翻译——所以**首次编译必须有网**，而且这些文件只用于生成数据表、**不分发**（红线未破）。
+
 ## 机器要求
 
 | 项 | 需求 | 本机 |
