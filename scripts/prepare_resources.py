@@ -122,17 +122,21 @@ def main() -> int:
     actual = sha1_of(vjson)
     print(f"  本机 json sha1 = {actual[:16]}… ；与锁定值一致：{actual == pinned}")
 
-    print("③ 把 pinned 的版本 json 放到 prepare 认识的位置")
+    print("③ 让 prepare 接受本机的版本 json")
+    # Horizon 在 research-lock.json 的 accepted_manifest_sha1 里钉住"它认得的" json。
+    # Mojang 会重发 json（已遇到两次），重发版的 libraries 坐标都可能变，
+    # 所以**优先用它自己那份本机 json**（libraries 也是按它下的），把它加进白名单；
+    # 只有当 prepare 仍然拒绝时，才退回"下载 pinned json"那条路。
     manifest = root / ".local" / "minecraft" / ver / "manifest.json"
-    if manifest.exists() and sha1_of(manifest) == pinned:
-        print("  ✓ manifest.json 已就位")
-    else:
-        manifest.parent.mkdir(parents=True, exist_ok=True)
-        data = urllib.request.urlopen(
-            urllib.request.Request(PISTON.format(sha1=pinned, ver=ver),
-                                   headers={"User-Agent": "endpaper"}), timeout=60).read()
-        manifest.write_bytes(data)
-        print(f"  + 已下载 pinned manifest.json ({len(data)//1024} KB)")
+    lock_path = root / "research-lock.json"
+    if actual != pinned and manifest.exists():
+        manifest.unlink()  # 别让旧 pinned 版本干扰（它的 libraries 与本机不一致）
+    lock_doc = json.loads(lock_path.read_text(encoding="utf-8"))
+    accepted = lock_doc["minecraft"].setdefault("accepted_manifest_sha1", [])
+    if actual != pinned and actual not in accepted:
+        accepted.append(actual)
+        lock_path.write_text(json.dumps(lock_doc, ensure_ascii=False, indent=2), encoding="utf-8")
+        print("  + 本机 json 的 sha1 已追加进 accepted_manifest_sha1")
 
     print("④ 跑 prepare（首次 ~1–2 分钟，含 90 s 的 block behaviour 导出）")
     cmd = [str(exe), "--prepare", "--server-jar", str(pathlib.Path(args.server_jar)),
@@ -140,6 +144,16 @@ def main() -> int:
     if args.complete:
         cmd.insert(2, "--complete")
     rc = subprocess.call(cmd)
+    if rc != 0:
+        # 退回方案：用锁里钉住的那份 json（需要 libraries 也齐全）
+        print("  第一次失败，改用 pinned manifest.json 重试一次")
+        manifest.parent.mkdir(parents=True, exist_ok=True)
+        data = urllib.request.urlopen(
+            urllib.request.Request(PISTON.format(sha1=pinned, ver=ver),
+                                   headers={"User-Agent": "endpaper"}), timeout=60).read()
+        manifest.write_bytes(data)
+        print(f"  + 已下载 pinned manifest.json ({len(data)//1024} KB)")
+        rc = subprocess.call(cmd)
     if rc != 0:
         print(f"✗ prepare 退出码 {rc}")
         return rc

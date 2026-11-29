@@ -80,7 +80,7 @@ rustup run nightly-x86_64-pc-windows-msvc cargo build -p horizon-prepare -p hori
 # 2) 造一份本机 Minecraft 26.3（Horizon 不下载游戏，只读你已有的）
 python scripts/make_mc_install.py --version 26.3
 
-# 3) 生成配套资源（首次 ~107 s，命中缓存 ~25 s）
+# 3) 生成配套资源（空目录冷启动 ~346 s；命中缓存 ~25–40 s）
 python scripts/prepare_resources.py \
   --source  <源码目录> \
   --root    ~/projects/_recon/hzroot \
@@ -117,6 +117,8 @@ cd run/server && ../../Apps/jdk25/bin/java.exe -Xms4G -Xmx4G -XX:+UseCompactObje
 | `26.3.json is not a 26.3 version file Horizon knows (sha1 …)` | Mojang **重发过** 26.3 的 json，不在 `research-lock.json` 的 `accepted_manifest_sha1` 里 | 把 pinned json 存成 `<root>/.local/minecraft/26.3/manifest.json`（脚本已自动做，可直接按哈希下：`piston-meta.mojang.com/v1/packages/<sha1>/26.3.json`） |
 | 客户端崩在 `waiting for world resources`，报 `fluid_state_definitions Missing` | 用了**官方安装包的旧 `mods/`**；它不产这个键 | 换成**与 Rust 源码同一提交**的 `mods/`。该键是 `block-behaviours.json` 里的**字段**，不是单独文件 |
 | `curl: (23) client returned ERROR on write` | curl 写某些目录被拒（Desktop / Roaming） | 用 Python 下载（脚本都是）；并显式禁用代理 |
+| `Missing …/libraries/org/lwjgl/lwjgl-freetype-3.4.3.jar` | 下载脚本只取了 `downloads.artifact`，漏了 `downloads.classifiers`（平台 natives） | `make_mc_install.py` 已同时下 artifact + classifiers |
+| 同一个 `3.4.3` 的 json，一处要 `lwjgl-freetype:3.4.3`、一处要 `3.4.3-mojang-2.15.0` | **Mojang 重发 json 时连 libraries 坐标都会变**（锁里"只有 assetIndex 不同"的说法已过时） | `prepare_resources.py` 优先用本机 json 并把它的 sha1 追加进白名单；只有 prepare 仍拒绝才退回 pinned json |
 
 **外网相关**：`git push` 直连经常 `Connection was reset`。可用代理后 `git -c http.proxy=socks5h://127.0.0.1:10808 push`，或用 GitHub API 建 blob/tree/commit 再 `PATCH /git/refs/heads/main`（历史提交里有先例）。
 **代理残留会更糟**：Windows 系统代理（`HKCU\…\Internet Settings\ProxyEnable`）指向已关闭的本地代理时，浏览器和 Python 全部断网——用完代理务必确认 `ProxyEnable=0`。
@@ -129,6 +131,7 @@ cd run/server && ../../Apps/jdk25/bin/java.exe -Xms4G -Xmx4G -XX:+UseCompactObje
 |---|---|
 | `README.md` | 项目定位与合规红线 |
 | `docs/handoff.md` | **本文件**，接手先读 |
+| （验证记录） | 2026-11-30 00:52：**空目录 + 仓库 vendor 导出器**从零跑通，冷启动 346.6 s，产出 43 个资源文件，客户端 `VerifyBot` 进服（`entity id 1497`）。本手册的复现路径据此验证过一遍。 |
 | `docs/decisions.md` | ADR 0001–0016：基座选择、分发、服务器系统、群互通、测试分层、视距、资源方案 |
 | `docs/contracts/01–06` | 能力协商 / 服务端边界 / 缓存索引 / 分发清单 / 认证与皮肤 / QQ 桥 |
 | `docs/roadmap.md` | 阶段与工时、**进展表与实测数据** |

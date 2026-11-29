@@ -68,7 +68,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--version", default="26.3")
     ap.add_argument("--minecraft-dir", default=None,
-                    help="默认 %APPDATA%/.minecraft")
+                    help="默认 %(default)s（即 %%APPDATA%%/.minecraft）")
     ap.add_argument("--no-libraries", action="store_true",
                     help="只下 version json + client jar")
     args = ap.parse_args()
@@ -94,10 +94,17 @@ def main() -> int:
         jobs.append((client["url"], vdir / f"{ver}.jar", client.get("sha1")))
     if not args.no_libraries:
         for lib in meta.get("libraries", []):
-            art = lib.get("downloads", {}).get("artifact") or {}
-            if art.get("path"):
-                jobs.append((art["url"], mc / "libraries" / art["path"],
-                             art.get("sha1")))
+            downloads = lib.get("downloads", {}) or {}
+            # artifact（普通 jar）+ classifiers（平台专属 natives，缺了 prepare 会报
+            # "Missing .../lwjgl-freetype-3.4.3.jar" 之类）
+            candidates = []
+            if downloads.get("artifact"):
+                candidates.append(downloads["artifact"])
+            candidates.extend((downloads.get("classifiers") or {}).values())
+            for art in candidates:
+                if art.get("path"):
+                    jobs.append((art["url"], mc / "libraries" / art["path"],
+                                 art.get("sha1")))
 
     print(f"要下载 {len(jobs)} 个文件 → {mc}")
     ok = fail = 0
