@@ -122,6 +122,25 @@ APK (Kotlin 壳: 生命周期 / 存储权限 / 通知)
 [6] 进游戏    token 与配置直接经 JNI 交给 Rust 入口，**不走 IPC、不落盘明文**
 ```
 
+### 内部结构：一个 APK，两个 Activity
+
+```
+com.endpaper.client (一个 APK，一个签名)
+├── LauncherActivity   Kotlin + Compose：登录 / 皮肤 / 服务器 / 公告 / 更新
+│      ↓ 用户点「进游戏」：token 经 Intent extras + 进程内单例传入
+└── GameActivity       SurfaceView → JNI → Rust：horizon-game 主循环 + Vulkan
+```
+
+- **同一个进程**，不是两个 app；启动器界面只是游戏之前的一个阶段
+- token 不写文件、不跨进程，`GameActivity` 用完即丢
+- 只有一处签名，覆盖安装不会因签名不符失败
+
+| 代价 | 说明 |
+|---|---|
+| 只改启动器界面也要重装整包（约 65 MB） | 接受：侧载场景下做 APK 差分不划算 |
+| 启动器崩溃会带走游戏 | 同一进程；界面层用异常隔离 + 兜底页 |
+| 包体比纯游戏大 5–8 MB | Compose 与图标资源的代价，可接受 |
+
 ### 技术要点
 
 | 项 | 做法 |
