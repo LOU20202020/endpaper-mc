@@ -9,8 +9,12 @@
 | Paper 26.3 能跑 | ✅ | `Done (38.620s)`，SLP 实测协议 **777** |
 | **有人站在服务器里** | ✅ **23:49:40** | 日志：`LOU joined the game`，`entity id 5 at (92.5, 63.0, 128.5)`，在线 1/20 |
 | 客户端能连自己的服 | ✅（用官方构建） | Horizon 官方启动器装的 26.3 客户端，`--server 127.0.0.1:25566` 离线名进服，画面/帧数/手感均正常 |
-| 我们的源码构建能连 | ⏳ 验证中 | 用 `--resources <官方 .local>` 跑 debug 版 |
+| 我们的源码构建能连 | ✅ **00:12:16** | 全自主链路：我们的 `horizon-prepare` → 我们的 Java 导出器 → 我们的 `horizon-client`（debug）`--server 127.0.0.1:25566 --name RustTest` → 日志 `RustTest joined the game`，`entity id 698 at (92.5, 63.0, 128.5)`，在线 1/20 |
 | 判据：纯手机玩家能玩 | ❌ | 尚未开始 |
+
+**自主链路实测数据（2026-11-30）**：导入原版 jar `11 383 类 / 98 739 方法`；block behaviour 导出 **92.1 s**（首次）/ 0.4 s（命中缓存）；资源加载 **5.1 s**（35 723 方块状态 / 1 658 物品 / 67 群系）；`horizon-data.bin` 写入 1.8 s；世界生成数据 1.94 s。
+
+**prepare 的三个前置（缺一个就失败）**：① 本机要有自己的 26.3 安装（`versions/26.3/*.json` + `client.jar` + `libraries/`），Horizon **不下载游戏**；② root 下要有 `research-lock.json`、`exporters/`、`mods/`；③ **`mods/` 必须是与我们 Rust 源码同一提交的那份**——官方安装包里的旧版导出器不产 `fluid_state_definitions`，会让客户端在 `waiting for world resources` 处崩掉。
 
 **踩到的坑（值得记住）**：机器只剩 0.6 GB 空闲时，Paper 30 秒答不上 keepalive → 玩家被踢（`kicked due to keepalive timeout`）。当时是 `rustc` 占了 5.8 GB。**编译与游戏不能同时跑。**
 
