@@ -29,7 +29,12 @@ https://<你的域名>/manifest.json
     ],
     "sha512": "…",
     "size": 41943040,
-    "platforms": { "win-x64": "…", "linux-x64": "…", "mac-arm64": "…" }
+    "platforms": {
+      "win-x64":     { "url": "…/client/endpaper-client-0.3.1-win-x64.zip",   "sha512": "…", "size": 41943040 },
+      "linux-x64":   { "url": "…/client/endpaper-client-0.3.1-linux-x64.tar.zst", "sha512": "…", "size": 45000000 },
+      "android-arm64": { "url": "…/client/endpaper-client-0.3.1-android-arm64.apk", "sha512": "…", "size": 62914560 }
+    },
+    "platforms_note": "桌面走启动器；Android 直接下 APK 侧载（同学在手机浏览器打开 OSS 链接即可）；iOS 暂不提供"
   },
 
   "protocol": {
